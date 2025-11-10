@@ -1,0 +1,37 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: tutor-agent-scaledobject
+  labels:
+    app: tutor-agent
+spec:
+  scaleTargetRef:
+    name: tutor-agent
+  minReplicaCount: 2
+  maxReplicaCount: 10
+  triggers:
+  - type: prometheus
+    metadata:
+      serverAddress: http://prometheus-service:9090
+      metricName: http_requests_total
+      threshold: '100'
+      query: sum(rate(http_requests_total{path="/agents/tutor/respond"}[5m]))
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: lesson-generator-agent-scaledobject
+  labels:
+    app: lesson-generator-agent
+spec:
+  scaleTargetRef:
+    name: lesson-generator-agent
+  minReplicaCount: 1
+  maxReplicaCount: 5
+  triggers:
+  - type: prometheus
+    metadata:
+      serverAddress: http://prometheus-service:9090
+      metricName: agent_requests_total
+      threshold: '50'
+      query: sum(rate(agent_requests_total{agent="lesson-generator"}[5m]))
